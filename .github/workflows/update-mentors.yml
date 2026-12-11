@@ -1,0 +1,53 @@
+name: Build data and deploy to GitHub Pages
+
+on:
+  workflow_dispatch:        # manual "Run workflow" button for each new quarter
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/configure-pages@v5
+
+      # Copy the static front end into the folder that gets deployed
+      - name: Assemble site folder
+        run: |
+          mkdir -p site
+          cp index.html deck.html deck.js styles.css site/ 
+          cp *.mp3 site/ 2>/dev/null || true
+
+      # Uses the secrets to fetch each class's view, writes site/data/*.json,
+      # and downloads photos into site/images/<class>/
+      - name: Fetch Airtable data and photos
+        run: node scripts/build-data.mjs
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          AIRTABLE_TABLE: ${{ secrets.AIRTABLE_TABLE }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
