@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thank You — Mentor Appreciation</title>
+<link rel="stylesheet" href="CSS/styles.css">
+</head>
+
+<body>
+ 
+<!-- Audio -->
+<audio id="music" src="Marcus P. - By My Side.mp3" loop></audio>
+<button id="play-button">Start Music</button>
+ 
+<!-- Loading -->
+<div class="loader" id="loader">
+  <div class="loader-spinner"></div>
+  <p>Loading mentors...</p>
+</div>
+ 
+<!-- Error -->
+<div class="error" id="error">
+  <h2>Couldn't load mentor data</h2>
+  <p id="error-msg"> Couldn't load this class; please try again.</p>
+</div>
+ 
+<!-- Slides -->
+<div class="deck" id="deck"></div>
+ 
+<nav class="nav" id="nav">
+  <button id="prev" onclick="changeSlide(-1)" title="Previous">&#8592;</button>
+  <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  <button id="next" onclick="changeSlide(1)"  title="Next">&#8594;</button>
+</nav>
+<p class="hint" id="hint">← → arrow keys to navigate</p>
+
+<a class="back-link" href="index.html">← All classes</a>
+ 
+<!-- Load config first, then run the app -->
+<script src="JS/index.js"></script>
+
+</body>
+</html>

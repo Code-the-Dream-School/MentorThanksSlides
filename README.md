@@ -1,2 +1,2 @@
 # MentorThanksSlides
-Repo to clone local to make Mentor Thank You Slide Deck for End of Class Celebrations
+GitHub Pages published public repo to be able to easily share and show mentor appreciation slide decks for end of class celebrations
