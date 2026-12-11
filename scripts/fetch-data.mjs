@@ -14,7 +14,7 @@ const BASE_ID = process.env.AIRTABLE_BASE_ID;
 const TABLE   = process.env.AIRTABLE_TABLE;
 
 // Must match your Airtable column names exactly (case-sensitive)
-const FIELD_NAME  = 'Display Name';
+const FIELD_NAME  = 'Formatted Name';
 const FIELD_ROLE  = 'Role (deprecated)';
 const FIELD_PHOTO = 'Photo';
 
