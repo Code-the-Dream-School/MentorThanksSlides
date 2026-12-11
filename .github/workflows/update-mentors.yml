@@ -33,17 +33,24 @@ jobs:
       - name: Assemble site folder
         run: |
           mkdir -p site
-          cp index.html deck.html deck.js styles.css site/ 
-          cp *.mp3 site/ 2>/dev/null || true
+          cp index.html class.html site/
+          cp -r JS CSS site/
+          cp ./*.mp3 site/
 
-      # Uses the secrets to fetch each class's view, writes site/data/*.json,
+      # Fetches each class's view, writes site/data/*.json,
       # and downloads photos into site/images/<class>/
       - name: Fetch Airtable data and photos
-        run: node scripts/build-data.mjs
+        run: node scripts/fetch-data.mjs
         env:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
           AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
           AIRTABLE_TABLE: ${{ secrets.AIRTABLE_TABLE }}
+          VIEW_JAVASCRIPT_INTRO: ${{ secrets.VIEW_JAVASCRIPT_INTRO }}
+          VIEW_PYTHON_INTRO: ${{ secrets.VIEW_PYTHON_INTRO }}
+          VIEW_REACT: ${{ secrets.VIEW_REACT }}
+          VIEW_PYTHON_DATA_ANALYSIS: ${{ secrets.VIEW_PYTHON_DATA_ANALYSIS }}
+          VIEW_NODE: ${{ secrets.VIEW_NODE }}
+          VIEW_PYTHON_AI_CLOUD: ${{ secrets.VIEW_PYTHON_AI_CLOUD }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

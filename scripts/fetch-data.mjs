@@ -5,7 +5,7 @@
 //   site/data/<slug>.json          -> [{ name, role, photo }, ...]
 //   site/images/<slug>/<n>.<ext>   -> downloaded photos
 
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 // ── Config ───────────────────────────────────────────────────
@@ -18,8 +18,17 @@ const FIELD_NAME  = 'Display Name';
 const FIELD_ROLE  = 'Role (deprecated)';
 const FIELD_PHOTO = 'Photo';
 
-const OUT_DIR      = 'site';
-const CLASSES_FILE = 'classes.json';   // { "react": "View React", ... }
+const OUT_DIR = 'site';
+
+// Slug -> Airtable view (name or ID), supplied by repo secrets
+const CLASSES = {
+  'javascript-intro':     process.env.VIEW_JAVASCRIPT_INTRO,
+  'python-intro':         process.env.VIEW_PYTHON_INTRO,
+  'react':                process.env.VIEW_REACT,
+  'python-data-analysis': process.env.VIEW_PYTHON_DATA_ANALYSIS,
+  'node':                 process.env.VIEW_NODE,
+  'python-ai-cloud':      process.env.VIEW_PYTHON_AI_CLOUD,
+};
 
 if (!TOKEN || !BASE_ID || !TABLE) {
   console.error('Missing AIRTABLE_TOKEN, AIRTABLE_BASE_ID, or AIRTABLE_TABLE.');
@@ -90,11 +99,16 @@ async function downloadPhoto(attachment, slug, index) {
 const asText = (v) => (Array.isArray(v) ? v.join(' & ') : v || '');
 
 // ── Main ─────────────────────────────────────────────────────
-const classes = JSON.parse(await readFile(CLASSES_FILE, 'utf8'));
+const missing = Object.entries(CLASSES).filter(([, v]) => !v).map(([k]) => k);
+if (missing.length) {
+  console.error(`Missing view secret for: ${missing.join(', ')}`);
+  process.exit(1);
+}
+
 await mkdir(path.join(OUT_DIR, 'data'), { recursive: true });
 
-for (const [slug, viewName] of Object.entries(classes)) {
-  console.log(`\n${slug}  (view: ${viewName})`);
+for (const [slug, viewName] of Object.entries(CLASSES)) {
+  console.log(`\n${slug}`);
   const records = await fetchView(viewName);
 
   const people = [];
